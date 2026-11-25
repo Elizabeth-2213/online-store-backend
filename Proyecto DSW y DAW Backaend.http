@@ -1,0 +1,6 @@
+@Proyecto_DSW_y_DAW_Backaend_HostAddress = http://localhost:5028
+
+GET {{Proyecto_DSW_y_DAW_Backaend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
