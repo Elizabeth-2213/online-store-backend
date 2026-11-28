@@ -46,7 +46,6 @@ namespace online_store_backend.Services
             return _repository.Actualizar(producto);
         }
 
-        // Desactivación lógica: no se borra el registro.
         public bool Eliminar(int id)
         {
             var producto = _repository.ObtenerPorId(id);
@@ -56,9 +55,7 @@ namespace online_store_backend.Services
                 return false;
             }
 
-            producto.Activo = false;
-
-            return _repository.Actualizar(producto);
+            return _repository.Eliminar(id);
         }
 
         private void ValidarProducto(Producto producto)
