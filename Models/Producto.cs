@@ -9,7 +9,7 @@ namespace online_store_backend.Models
         public String Descripcion{get;set;} =string.Empty;
         public bool Disponible{get;set;}
         public string ImagenUrl{get;set;} =string.Empty;
-        public string Categoria{get;set;}
+        public string Categoria{get;set;} = string.Empty;
         public decimal Precio{get;set;}
  }
 }
