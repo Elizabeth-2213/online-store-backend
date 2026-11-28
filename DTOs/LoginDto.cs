@@ -1,7 +1,12 @@
-namespace online_store_backend.DTOs; 
+using System.ComponentModel.DataAnnotations;
+
+namespace online_store_backend.DTOs;
 
 public class LoginDto
 {
-    public string Usuario{get;set;} = string.Empty;
-    public string Password{get;set;} = string.Empty;
+    [Required, EmailAddress, StringLength(254)]
+    public string Email { get; set; } = string.Empty;
+
+    [Required, StringLength(128)]
+    public string Password { get; set; } = string.Empty;
 }

@@ -10,7 +10,7 @@ public class PostgreSqlDbContext(DbContextOptions<PostgreSqlDbContext> options) 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // El módulo de autenticación definirá el almacenamiento del hash.
+        modelBuilder.Entity<Usuario>().HasIndex(usuario => usuario.Correo).IsUnique();
         modelBuilder.Entity<Usuario>().Ignore(usuario => usuario.Contrasena);
 
         var direcciones = modelBuilder.Entity<Direccion>();

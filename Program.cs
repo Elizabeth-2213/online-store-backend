@@ -1,9 +1,11 @@
 using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using online_store_backend.Data;
+using online_store_backend.Models;
 using online_store_backend.Repositories;
 using online_store_backend.Services;
 
@@ -16,6 +18,9 @@ builder.Services.AddDbContext<PostgreSqlDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("PostgreSqlConnection")));
 builder.Services.AddScoped<IDireccionRepository, DireccionPostgreSqlRepository>();
 builder.Services.AddScoped<IDireccionService, DireccionService>();
+builder.Services.AddScoped<IUsuarioAuthRepository, UsuarioAuthPostgreSqlRepository>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
 var jwt = builder.Configuration.GetSection("Jwt");
 var jwtKey = jwt["Key"];

@@ -105,6 +105,9 @@ namespace online_store_backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("text");
+
                     b.Property<string>("Rol")
                         .IsRequired()
                         .HasColumnType("text");
@@ -114,6 +117,9 @@ namespace online_store_backend.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Correo")
+                        .IsUnique();
 
                     b.ToTable("Usuarios");
                 });
