@@ -1,0 +1,100 @@
+using Microsoft.AspNetCore.Mvc;
+using online_store_backend.Models;
+using online_store_backend.Services;
+using Microsoft.AspNetCore.Authorization;
+
+namespace online_store_backend.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class ProductosController : ControllerBase
+    {
+        private readonly IProductoService _service;
+        public ProductosController(IProductoService service)
+        {
+            _service = service; 
+        }
+
+        [HttpGet]
+        public ActionResult<List<Producto>> ObtenerTodos()
+        {
+            return Ok(_service.ObtenerTodos());
+        }
+
+        [HttpGet("{id:int}")]
+        public ActionResult<Producto> ObtenerPorId(int id)
+        {
+            Producto? producto = _service.ObtenerPorId(id);
+
+            if (producto is null)
+                return NotFound(new
+                {
+                    mensaje ="El producto no está en existencia"
+                });
+
+            return Ok(producto);
+        }
+
+        [HttpPost]
+        public ActionResult<Producto> Crear([FromBody]Producto producto)
+        {
+            try
+            {
+                 Producto nuevoProducto = _service.Crear(producto);
+
+                return CreatedAtAction(
+                    nameof(ObtenerPorId),
+                    new { id = nuevoProducto.Id },
+                    nuevoProducto
+                );
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { mensaje = ex.Message });
+            }
+        }
+        
+        [HttpPut("{id:int}")]
+        public ActionResult Actualizar(
+            int id,
+            [FromBody] Producto producto)
+        {
+            try
+            {
+                bool actualizado = _service.Actualizar(id, producto);
+
+                if (!actualizado)
+                {
+                    return NotFound(new
+                    {
+                        mensaje = "El producto no existe."
+                    });
+                }
+
+                return NoContent();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { mensaje = ex.Message });
+            }
+        }
+
+        // DELETE: api/productos/1
+        [HttpDelete("{id:int}")]
+        public ActionResult Eliminar(int id)
+        {
+            bool eliminado = _service.Eliminar(id);
+
+            if (!eliminado)
+            {
+                return NotFound(new
+                {
+                    mensaje = "El producto no existe."
+                });
+            }
+
+            return NoContent();
+        }
+    }
+}
