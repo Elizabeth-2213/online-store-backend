@@ -12,9 +12,9 @@ namespace online_store_backend.Services
             _repository = repository;
         }
 
-        public List<Producto> ObtenerTodos()
+        public List<Producto> ObtenerTodos(string? categoria, string? busqueda)
         {
-            return _repository.ObtenerTodos();
+            return _repository.ObtenerTodos(categoria, busqueda);
         }
 
         public Producto? ObtenerPorId(int id)

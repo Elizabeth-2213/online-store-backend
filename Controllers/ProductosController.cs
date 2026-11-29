@@ -19,9 +19,11 @@ namespace online_store_backend.Controllers
         }
 
         [HttpGet]
-        public ActionResult<List<Producto>> ObtenerTodos()
+        public ActionResult<List<Producto>> ObtenerTodos(
+            [FromQuery] string? categoria,
+            [FromQuery] string? busqueda)
         {
-            return Ok(_service.ObtenerTodos());
+            return Ok(_service.ObtenerTodos(categoria, busqueda));
         }
 
         [HttpGet("{id:int}")]

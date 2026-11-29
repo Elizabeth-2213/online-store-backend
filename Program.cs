@@ -21,6 +21,8 @@ builder.Services.AddScoped<IDireccionService, DireccionService>();
 builder.Services.AddScoped<IUsuarioAuthRepository, UsuarioAuthPostgreSqlRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+builder.Services.AddScoped<IProductoRepository, ProductoPostgreSqlRepository>();
+builder.Services.AddScoped<IProductoService, ProductoService>();
 
 var jwt = builder.Configuration.GetSection("Jwt");
 var jwtKey = jwt["Key"];
