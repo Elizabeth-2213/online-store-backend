@@ -74,6 +74,11 @@ namespace online_store_backend.Services
             {
                 throw new ArgumentException("El precio debe ser mayor a 0.");
             }
+
+            if (producto.Stock < 0)
+            {
+                throw new ArgumentException("El stock no puede ser negativo.");
+            }
         }
     }
 }

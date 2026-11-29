@@ -1,19 +1,84 @@
+using System.Globalization;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using online_store_backend.Data;
+using online_store_backend.Models;
+using online_store_backend.Repositories;
+using online_store_backend.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
+builder.Services.AddDbContext<PostgreSqlDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("PostgreSqlConnection")));
+builder.Services.AddScoped<IDireccionRepository, DireccionPostgreSqlRepository>();
+builder.Services.AddScoped<IDireccionService, DireccionService>();
+builder.Services.AddScoped<IUsuarioAuthRepository, UsuarioAuthPostgreSqlRepository>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ICatalogoRepository, CatalogoPostgreSqlRepository>();
+builder.Services.AddScoped<CatalogoService>();
+builder.Services.AddScoped<ICarritoRepository, CarritoPostgreSqlRepository>();
+builder.Services.AddScoped<ICarritoService, CarritoService>();
+builder.Services.AddScoped<PedidoPostgreSqlRepository>();
+builder.Services.AddScoped<PedidoService>();
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
-var app = builder.Build(); 
-//comentario eli
+var jwt = builder.Configuration.GetSection("Jwt");
+var jwtKey = jwt["Key"];
+SymmetricSecurityKey? signingKey = null;
+if (!string.IsNullOrWhiteSpace(jwtKey))
+{
+    var keyBytes = Convert.FromBase64String(jwtKey);
+    if (keyBytes.Length < 32)
+        throw new InvalidOperationException("Jwt:Key debe contener al menos 32 bytes codificados en Base64.");
 
-// Configure the HTTP request pipeline.
+    signingKey = new SymmetricSecurityKey(keyBytes);
+}
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt["Issuer"],
+            ValidateAudience = true,
+            ValidAudience = jwt["Audience"],
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = signingKey,
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256]
+        };
+    });
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("UsuarioIdentificado", policy => policy.RequireAuthenticatedUser()
+        .RequireAssertion(context => int.TryParse(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier),
+            NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0));
+
+var frontendOrigins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins(frontendOrigins).AllowAnyHeader().AllowAnyMethod()));
+
+var app = builder.Build();
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
 
 var summaries = new[]
 {
