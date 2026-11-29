@@ -55,8 +55,49 @@ public class PostgreSqlDbContext(DbContextOptions<PostgreSqlDbContext> options) 
         modelBuilder.Entity<DetalleCarrito>()
             .ToTable(tabla => tabla.HasCheckConstraint(
                 "CK_DetallesCarrito_Cantidad_Positive", "\"Cantidad\" > 0"));
-
-        modelBuilder.Entity<Pedido>()
+        
+        modelBuilder.HasSequence<int>("FolioPedidos");
+        
+        var pedidos = modelBuilder.Entity<Pedido>();
+        
+        pedidos.HasOne<Usuario>()
+            .WithMany()
+            .HasForeignKey(pedido => pedido.UsuarioId)
+            .OnDelete(DeleteBehavior.Restrict);
+        
+        pedidos.HasMany(pedido => pedido.Detalles)
+            .WithOne()
+            .HasForeignKey(detalle => detalle.PedidoId)
+            .OnDelete(DeleteBehavior.Cascade);
+        
+        pedidos.Property(pedido => pedido.Folio)
+            .HasDefaultValueSql("nextval('\"FolioPedidos\"')::integer");
+        
+        pedidos.HasIndex(pedido => pedido.Folio).IsUnique();
+        
+        pedidos.Property(pedido => pedido.Estado)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .HasDefaultValue(EstadoPedido.Pendiente);
+        
+        pedidos.Property(pedido => pedido.Subtotal).HasPrecision(28, 2);
+        pedidos.Property(pedido => pedido.CostoEnvio).HasPrecision(28, 2);
+        pedidos.Property(pedido => pedido.Total).HasPrecision(28, 2);
+        
+        var detallesPedido = modelBuilder.Entity<DetallePedido>();
+        
+        detallesPedido.HasOne<Producto>()
+            .WithMany()
+            .HasForeignKey(detalle => detalle.ProductoId)
+            .OnDelete(DeleteBehavior.Restrict);
+        
+        detallesPedido.HasIndex(detalle => new { detalle.PedidoId, detalle.ProductoId });
+        
+        detallesPedido.Property(detalle => detalle.PrecioUnitario).HasPrecision(10, 2);
+        
+        detallesPedido.ToTable(tabla => tabla.HasCheckConstraint(
+            "CK_DetallesPedido_Cantidad_Positive", "\"Cantidad\" > 0"));
+        /*modelBuilder.Entity<Pedido>()
             .HasOne<Usuario>()
             .WithMany()
             .HasForeignKey(pedido => pedido.UsuarioId)
@@ -79,7 +120,7 @@ public class PostgreSqlDbContext(DbContextOptions<PostgreSqlDbContext> options) 
 
         modelBuilder.Entity<DetallePedido>()
             .ToTable(tabla => tabla.HasCheckConstraint(
-                "CK_DetallesPedido_Cantidad_Positive", "\"Cantidad\" > 0"));
+                "CK_DetallesPedido_Cantidad_Positive", "\"Cantidad\" > 0"));*/
 
         var direcciones = modelBuilder.Entity<Direccion>();
         direcciones.HasOne<Usuario>()
