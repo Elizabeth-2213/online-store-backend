@@ -45,7 +45,7 @@ public class PedidosController(PedidoService pedidos) : ControllerBase
 
         return CreatedAtAction(nameof(Obtener), new { id = pedido.Id }, pedido);
     }
-
+    [HttpPut("{id:int}/cancelar")]
     [HttpPost("{id:int}/cancelar")]
     public async Task<IActionResult> Cancelar(
         int id, CancellationToken cancellationToken)
