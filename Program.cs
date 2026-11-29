@@ -22,6 +22,8 @@ builder.Services.AddScoped<IUsuarioAuthRepository, UsuarioAuthPostgreSqlReposito
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICarritoRepository, CarritoPostgreSqlRepository>();
 builder.Services.AddScoped<ICarritoService, CarritoService>();
+builder.Services.AddScoped<PedidoPostgreSqlRepository>();
+builder.Services.AddScoped<PedidoService>();
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
 var jwt = builder.Configuration.GetSection("Jwt");
