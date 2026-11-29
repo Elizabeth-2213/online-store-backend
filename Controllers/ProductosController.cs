@@ -6,10 +6,8 @@ using Microsoft.AspNetCore.Authorization;
 namespace online_store_backend.Controllers
 {
     // Habilitar al registrar las dependencias de este módulo.
-    [NonController]
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
     public class ProductosController : ControllerBase
     {
         private readonly IProductoService _service;
@@ -19,6 +17,7 @@ namespace online_store_backend.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public ActionResult<List<Producto>> ObtenerTodos(
             [FromQuery] string? categoria,
             [FromQuery] string? busqueda)
@@ -27,6 +26,7 @@ namespace online_store_backend.Controllers
         }
 
         [HttpGet("{id:int}")]
+        [AllowAnonymous]
         public ActionResult<Producto> ObtenerPorId(int id)
         {
             Producto? producto = _service.ObtenerPorId(id);
@@ -41,6 +41,7 @@ namespace online_store_backend.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public ActionResult<Producto> Crear([FromBody]Producto producto)
         {
             try
@@ -60,6 +61,7 @@ namespace online_store_backend.Controllers
         }
         
         [HttpPut("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public ActionResult Actualizar(
             int id,
             [FromBody] Producto producto)
@@ -86,6 +88,7 @@ namespace online_store_backend.Controllers
 
         // DELETE: api/productos/1
         [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public ActionResult Eliminar(int id)
         {
             bool eliminado = _service.Eliminar(id);
