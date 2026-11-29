@@ -47,7 +47,7 @@ public class PedidoService(PedidoPostgreSqlRepository repositorio)
             return (null, "Selecciona un método de pago válido.");
 
         var resultado = await repositorio.CrearDesdeCarritoAsync(
-            usuarioId, solicitud.DireccionId, metodo, CalcularEnvio,
+            usuarioId, solicitud.DireccionId, metodo, ReglasEnvio.Calcular,
             cancellationToken);
 
         return resultado.Pedido is { } pedido
@@ -107,9 +107,6 @@ public class PedidoService(PedidoPostgreSqlRepository repositorio)
         return new ResumenPedidosDto(
             grupos.Sum(grupo => grupo.Cantidad), totalVendido, pedidosPorEstado);
     }
-
-    private static decimal CalcularEnvio(decimal subtotal) =>
-        subtotal >= 999m ? 0m : 99m;
 
     private static bool CambioPermitido(EstadoPedido actual, EstadoPedido nuevo) =>
         (actual, nuevo) switch
