@@ -32,9 +32,11 @@ public record PedidoDto(
     decimal Total,
     IReadOnlyList<DetallePedidoDto> Detalles
 );
-
+public record ProductoStockBajoDto(int Id, string Nombre, int Stock);
 public record ResumenPedidosDto(
     int TotalPedidos,
     decimal TotalVendido,
-    IReadOnlyDictionary<string, int> PedidosPorEstado
+    IReadOnlyDictionary<string, int> PedidosPorEstado,
+    IReadOnlyList<ProductoStockBajoDto> ProductosStockBajo
+
 );
