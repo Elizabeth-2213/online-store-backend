@@ -104,8 +104,10 @@ public class PedidoService(PedidoPostgreSqlRepository repositorio)
                 or EstadoPedido.Enviado or EstadoPedido.Entregado)
             .Sum(grupo => grupo.Importe);
 
+     var stockBajo = await repositorio.ObtenerStockBajoAsync(cancellationToken);
         return new ResumenPedidosDto(
-            grupos.Sum(grupo => grupo.Cantidad), totalVendido, pedidosPorEstado);
+            grupos.Sum(grupo => grupo.Cantidad), totalVendido, pedidosPorEstado, stockBajo);
+
     }
 
     private static bool CambioPermitido(EstadoPedido actual, EstadoPedido nuevo) =>
