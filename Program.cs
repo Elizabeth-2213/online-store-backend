@@ -25,6 +25,8 @@ builder.Services.AddScoped<IProductoRepository, ProductoPostgreSqlRepository>();
 builder.Services.AddScoped<IProductoService, ProductoService>();
 builder.Services.AddScoped<ICategoriaRepository, CategoriaPostgreSqlRepository>();
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
+builder.Services.AddScoped<ICarritoRepository, CarritoPostgreSqlRepository>();
+builder.Services.AddScoped<ICarritoService, CarritoService>();
 
 var jwt = builder.Configuration.GetSection("Jwt");
 var jwtKey = jwt["Key"];
