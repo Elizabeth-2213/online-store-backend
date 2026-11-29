@@ -20,7 +20,10 @@ public class ProductoPostgreSqlRepository : IProductoRepository
         if (!string.IsNullOrWhiteSpace(categoria))
         {
             var categoriaBuscada = categoria.Trim();
-            consulta = consulta.Where(producto => producto.Categoria == categoriaBuscada);
+            consulta = consulta.Where(producto => _context.Categorias.Any(categoriaEntidad =>
+                categoriaEntidad.Id == producto.CategoriaId &&
+                categoriaEntidad.Nombre == categoriaBuscada &&
+                categoriaEntidad.Activo));
         }
 
         if (!string.IsNullOrWhiteSpace(busqueda))
@@ -63,7 +66,7 @@ public class ProductoPostgreSqlRepository : IProductoRepository
         existente.Precio = producto.Precio;
         existente.Stock = producto.Stock;
         existente.ImagenUrl = producto.ImagenUrl;
-        existente.Categoria = producto.Categoria;
+        existente.CategoriaId = producto.CategoriaId;
         existente.Disponible = producto.Disponible;
 
         _context.SaveChanges();

@@ -80,6 +80,12 @@ public class PostgreSqlDbContext(DbContextOptions<PostgreSqlDbContext> options) 
         modelBuilder.Entity<DetallePedido>()
             .ToTable(tabla => tabla.HasCheckConstraint(
                 "CK_DetallesPedido_Cantidad_Positive", "\"Cantidad\" > 0"));
+                
+        modelBuilder.Entity<Producto>()
+            .HasOne<Categoria>()
+            .WithMany()
+            .HasForeignKey(producto => producto.CategoriaId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         var direcciones = modelBuilder.Entity<Direccion>();
         direcciones.HasOne<Usuario>()
