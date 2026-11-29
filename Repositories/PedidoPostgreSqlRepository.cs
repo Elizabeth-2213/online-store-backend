@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using online_store_backend.DTOs;
 using online_store_backend.Data;
 using online_store_backend.Models;
 using online_store_backend.Services;
@@ -38,6 +39,15 @@ public class PedidoPostgreSqlRepository(PostgreSqlDbContext db)
             .Select(grupo => new ResumenEstadoPedido(
                 grupo.Key, grupo.Count(), grupo.Sum(pedido => pedido.Total)))
             .ToListAsync(cancellationToken);
+
+    public Task<List<ProductoStockBajoDto>> ObtenerStockBajoAsync(
+        CancellationToken ct) =>
+        db.Productos.AsNoTracking()
+            .Where(p => p.Disponible && p.Stock <= 5)
+            .OrderBy(p => p.Stock).ThenBy(p => p.Nombre)
+            .Select(p => new ProductoStockBajoDto(p.Id, p.Nombre, p.Stock))
+            .ToListAsync(ct);
+
 
     public async Task<(Pedido? Pedido, string? Error)> CrearDesdeCarritoAsync(
         int usuarioId,
