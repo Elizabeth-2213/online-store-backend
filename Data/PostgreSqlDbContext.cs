@@ -24,12 +24,6 @@ public class PostgreSqlDbContext(DbContextOptions<PostgreSqlDbContext> options) 
             .IsUnique();
 
         modelBuilder.Entity<Producto>()
-            .HasOne<Categoria>()
-            .WithMany()
-            .HasForeignKey(producto => producto.Categoria)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<Producto>()
             .Property(producto => producto.Precio)
             .HasPrecision(10, 2);
 
@@ -38,7 +32,10 @@ public class PostgreSqlDbContext(DbContextOptions<PostgreSqlDbContext> options) 
             .WithMany()
             .HasForeignKey(carrito => carrito.UsuarioId)
             .OnDelete(DeleteBehavior.Restrict);
-        modelBuilder.Entity<Carrito>().HasIndex(carrito => carrito.UsuarioId).IsUnique();
+
+        modelBuilder.Entity<Carrito>()
+            .HasIndex(carrito => carrito.UsuarioId)
+            .IsUnique();
 
         modelBuilder.Entity<DetalleCarrito>().HasOne<Carrito>()
             .WithMany()
@@ -50,9 +47,11 @@ public class PostgreSqlDbContext(DbContextOptions<PostgreSqlDbContext> options) 
             .WithMany()
             .HasForeignKey(detalle => detalle.ProductoId)
             .OnDelete(DeleteBehavior.Restrict);
+
         modelBuilder.Entity<DetalleCarrito>()
             .HasIndex(detalle => new { detalle.CarritoId, detalle.ProductoId })
             .IsUnique();
+
         modelBuilder.Entity<DetalleCarrito>()
             .ToTable(tabla => tabla.HasCheckConstraint(
                 "CK_DetallesCarrito_Cantidad_Positive", "\"Cantidad\" > 0"));
@@ -74,8 +73,10 @@ public class PostgreSqlDbContext(DbContextOptions<PostgreSqlDbContext> options) 
             .WithMany()
             .HasForeignKey(detalle => detalle.ProductoId)
             .OnDelete(DeleteBehavior.Restrict);
+
         modelBuilder.Entity<DetallePedido>()
             .HasIndex(detalle => new { detalle.PedidoId, detalle.ProductoId });
+
         modelBuilder.Entity<DetallePedido>()
             .ToTable(tabla => tabla.HasCheckConstraint(
                 "CK_DetallesPedido_Cantidad_Positive", "\"Cantidad\" > 0"));
