@@ -7,11 +7,79 @@ public class PostgreSqlDbContext(DbContextOptions<PostgreSqlDbContext> options) 
 {
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Direccion> Direcciones => Set<Direccion>();
+    public DbSet<Categoria> Categorias => Set<Categoria>();
+    public DbSet<Producto> Productos => Set<Producto>();
+    public DbSet<Carrito> Carritos => Set<Carrito>();
+    public DbSet<DetalleCarrito> DetallesCarrito => Set<DetalleCarrito>();
+    public DbSet<Pedido> Pedidos => Set<Pedido>();
+    public DbSet<DetallePedido> DetallesPedido => Set<DetallePedido>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // El módulo de autenticación definirá el almacenamiento del hash.
+        modelBuilder.Entity<Usuario>().HasIndex(usuario => usuario.Correo).IsUnique();
         modelBuilder.Entity<Usuario>().Ignore(usuario => usuario.Contrasena);
+
+        modelBuilder.Entity<Categoria>()
+            .HasIndex(categoria => categoria.Nombre)
+            .IsUnique();
+
+        modelBuilder.Entity<Producto>()
+            .Property(producto => producto.Precio)
+            .HasPrecision(10, 2);
+
+        modelBuilder.Entity<Carrito>()
+            .HasOne<Usuario>()
+            .WithMany()
+            .HasForeignKey(carrito => carrito.UsuarioId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Carrito>()
+            .HasIndex(carrito => carrito.UsuarioId)
+            .IsUnique();
+
+        modelBuilder.Entity<Carrito>().HasMany(carrito => carrito.Detalles)
+            .WithOne()
+            .HasForeignKey(detalle => detalle.CarritoId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<DetalleCarrito>()
+            .HasOne(detalle => detalle.Producto)
+            .WithMany()
+            .HasForeignKey(detalle => detalle.ProductoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<DetalleCarrito>()
+            .HasIndex(detalle => new { detalle.CarritoId, detalle.ProductoId })
+            .IsUnique();
+
+        modelBuilder.Entity<DetalleCarrito>()
+            .ToTable(tabla => tabla.HasCheckConstraint(
+                "CK_DetallesCarrito_Cantidad_Positive", "\"Cantidad\" > 0"));
+
+        modelBuilder.Entity<Pedido>()
+            .HasOne<Usuario>()
+            .WithMany()
+            .HasForeignKey(pedido => pedido.UsuarioId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<DetallePedido>()
+            .HasOne<Pedido>()
+            .WithMany()
+            .HasForeignKey(detalle => detalle.PedidoId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<DetallePedido>()
+            .HasOne<Producto>()
+            .WithMany()
+            .HasForeignKey(detalle => detalle.ProductoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<DetallePedido>()
+            .HasIndex(detalle => new { detalle.PedidoId, detalle.ProductoId });
+
+        modelBuilder.Entity<DetallePedido>()
+            .ToTable(tabla => tabla.HasCheckConstraint(
+                "CK_DetallesPedido_Cantidad_Positive", "\"Cantidad\" > 0"));
 
         var direcciones = modelBuilder.Entity<Direccion>();
         direcciones.HasOne<Usuario>()

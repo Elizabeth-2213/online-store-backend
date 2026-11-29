@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace online_store_backend.Controllers
 {
+    // Habilitar al registrar las dependencias de este módulo.
+    [NonController]
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
