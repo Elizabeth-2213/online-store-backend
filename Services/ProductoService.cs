@@ -1,84 +1,53 @@
+using online_store_backend.DTOs;
 using online_store_backend.Models;
 using online_store_backend.Repositories;
 
-namespace online_store_backend.Services
+namespace online_store_backend.Services;
+
+public class ProductoService(IProductoRepository datos, ICategoriaRepository categorias) : IProductoService
 {
-    public class ProductoService : IProductoService
+    public async Task<ProductoDto[]> ProductosAsync(
+        bool todos, int? categoriaId, string? buscar, CancellationToken ct) =>
+        (await datos.ProductosAsync(todos, categoriaId, buscar, ct)).Select(DeProducto).ToArray();
+
+    public async Task<ProductoDto?> ProductoAsync(int id, bool todos, CancellationToken ct)
     {
-        private readonly IProductoRepository _repository;
-
-        public ProductoService(IProductoRepository repository)
-        {
-            _repository = repository;
-        }
-
-        public List<Producto> ObtenerTodos()
-        {
-            return _repository.ObtenerTodos();
-        }
-
-        public Producto? ObtenerPorId(int id)
-        {
-            return _repository.ObtenerPorId(id);
-        }
-
-        public Producto Crear(Producto producto)
-        {
-            ValidarProducto(producto);
-
-            producto.Id = 0;
-
-            return _repository.Crear(producto);
-        }
-
-        public bool Actualizar(int id, Producto producto)
-        {
-            ValidarProducto(producto);
-
-            if (_repository.ObtenerPorId(id) == null)
-            {
-                return false;
-            }
-
-            // El ID de la ruta es el que se conserva.
-            producto.Id = id;
-
-            return _repository.Actualizar(producto);
-        }
-
-        public bool Eliminar(int id)
-        {
-            var producto = _repository.ObtenerPorId(id);
-
-            if (producto == null)
-            {
-                return false;
-            }
-
-            return _repository.Eliminar(id);
-        }
-
-        private void ValidarProducto(Producto producto)
-        {
-            if (producto == null)
-            {
-                throw new ArgumentNullException(nameof(producto), "El producto no puede ser nulo.");
-            }
-
-            if (string.IsNullOrWhiteSpace(producto.Nombre))
-            {
-                throw new ArgumentException("El nombre del producto es obligatorio.");
-            }
-
-            if (producto.Precio <= 0)
-            {
-                throw new ArgumentException("El precio debe ser mayor a 0.");
-            }
-
-            if (producto.Stock < 0)
-            {
-                throw new ArgumentException("El stock no puede ser negativo.");
-            }
-        }
+        var producto = await datos.ProductoAsync(id, todos, ct);
+        return producto is null ? null : DeProducto(producto);
     }
+
+    public async Task<(ResultadoCatalogo Resultado, ProductoDto? Item)> GuardarProductoAsync(
+        int? id, ProductoSolicitud solicitud, CancellationToken ct)
+    {
+        var producto = id.HasValue ? await datos.ProductoAsync(id.Value, true, ct) : new Producto();
+        if (producto is null) return (ResultadoCatalogo.NoExiste, null);
+        var categoria = await categorias.CategoriaAsync(solicitud.CategoriaId, ct);
+        if (categoria is null || (!categoria.Activo && producto.CategoriaId != categoria.Id))
+            return (ResultadoCatalogo.CategoriaInvalida, null);
+
+        producto.Nombre = solicitud.Nombre.Trim();
+        producto.Descripcion = solicitud.Descripcion?.Trim() ?? "";
+        producto.Precio = solicitud.Precio;
+        producto.Stock = solicitud.Stock;
+        producto.ImagenUrl = solicitud.ImagenUrl.Trim();
+        producto.CategoriaId = categoria.Id;
+        producto.Categoria = categoria.Nombre;
+        producto.Disponible = solicitud.Activo ?? (!id.HasValue || producto.Disponible);
+        if (!id.HasValue) datos.Agregar(producto);
+        await datos.GuardarAsync(ct);
+        return (ResultadoCatalogo.Ok, DeProducto(producto));
+    }
+
+    public async Task<bool> DesactivarProductoAsync(int id, CancellationToken ct)
+    {
+        var producto = await datos.ProductoAsync(id, true, ct);
+        if (producto is null) return false;
+        producto.Disponible = false;
+        await datos.GuardarAsync(ct);
+        return true;
+    }
+
+    private static ProductoDto DeProducto(Producto p) =>
+        new(p.Id, p.Nombre, p.Descripcion, p.Precio, p.Stock, p.CategoriaId,
+            p.ImagenUrl, p.Disponible);
 }

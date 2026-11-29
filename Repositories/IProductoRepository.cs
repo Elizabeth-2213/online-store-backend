@@ -1,13 +1,12 @@
 using online_store_backend.Models;
 
-namespace online_store_backend.Repositories
+namespace online_store_backend.Repositories;
+
+public interface IProductoRepository
 {
-    public interface IProductoRepository
-    {
-        List<Producto> ObtenerTodos();
-        Producto? ObtenerPorId(int id);
-        Producto Crear(Producto producto);
-        bool Actualizar(Producto producto);
-        bool Eliminar(int id);
-    }
+    Task<List<Producto>> ProductosAsync(
+        bool todos, int? categoriaId, string? buscar, CancellationToken ct);
+    Task<Producto?> ProductoAsync(int id, bool todos, CancellationToken ct);
+    void Agregar(Producto producto);
+    Task GuardarAsync(CancellationToken ct);
 }

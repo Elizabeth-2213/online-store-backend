@@ -28,13 +28,13 @@ public class AdminPedidosController(PedidoService pedidos) : ControllerBase
 
         return Ok(await pedidos.ListarAdminAsync(filtro, cancellationToken));
     }
-     [HttpGet("/api/admin/resumen")]
+    [HttpGet("/api/admin/resumen")]
     [HttpGet("resumen")]
     public async Task<IActionResult> Resumen(CancellationToken cancellationToken)
     {
         return Ok(await pedidos.ResumenAsync(cancellationToken));
     }
-    [HttpGet("/api/admin/resumen")]
+    [HttpPut("{id:int}/estado")]
     [HttpPatch("{id:int}/estado")]
     public async Task<IActionResult> CambiarEstado(
         int id, CambiarEstadoPedidoDto solicitud, CancellationToken cancellationToken)

@@ -273,6 +273,9 @@ namespace online_store_backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("CategoriaId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Descripcion")
                         .IsRequired()
                         .HasColumnType("text");
@@ -296,6 +299,8 @@ namespace online_store_backend.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
 
                     b.ToTable("Productos");
                 });
@@ -399,6 +404,16 @@ namespace online_store_backend.Migrations
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("online_store_backend.Models.Producto", b =>
+                {
+                    b.HasOne("online_store_backend.Models.Categoria", "CategoriaRelacion")
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CategoriaRelacion");
                 });
 
             modelBuilder.Entity("online_store_backend.Models.Carrito", b =>

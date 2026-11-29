@@ -9,10 +9,33 @@ namespace online_store_backend.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-[AllowAnonymous]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class AuthController(IAuthService auth) : ControllerBase
 {
+    private int UsuarioId => int.Parse(
+        User.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
+
+    [Authorize(Policy = "UsuarioIdentificado")]
+    [HttpGet("perfil")]
+    public async Task<IActionResult> Perfil(CancellationToken cancellationToken)
+    {
+        var perfil = await auth.PerfilAsync(UsuarioId, cancellationToken);
+        return perfil is null ? NotFound() : Ok(perfil);
+    }
+
+    [Authorize(Policy = "UsuarioIdentificado")]
+    [HttpPut("perfil")]
+    public async Task<IActionResult> EditarPerfil(
+        PerfilSolicitud solicitud, CancellationToken cancellationToken)
+    {
+        var (perfil, duplicado) = await auth.EditarPerfilAsync(UsuarioId, solicitud, cancellationToken);
+        if (duplicado)
+            return Conflict(new { mensaje = "Ese correo ya está registrado." });
+
+        return perfil is null ? NotFound() : Ok(perfil);
+    }
+
+    [AllowAnonymous]
     [HttpPost("registro")]
     public async Task<ActionResult<UsuarioSesionDto>> Registrar(
         RegistroDto solicitud, CancellationToken cancellationToken)
@@ -24,6 +47,7 @@ public class AuthController(IAuthService auth) : ControllerBase
         return StatusCode(StatusCodes.Status201Created, usuario);
     }
 
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<SesionDto>> Login(LoginDto solicitud, CancellationToken cancellationToken)
     {

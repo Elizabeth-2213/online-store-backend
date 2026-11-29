@@ -10,7 +10,7 @@ namespace online_store_backend.Controllers;
 
 [ApiController]
 [Route("api/direcciones")]
-[Authorize(Policy = "UsuarioIdentificado")]
+[Authorize(Policy = "UsuarioIdentificado", Roles = "Cliente")]
 public class DireccionesController(IDireccionService service) : ControllerBase
 {
     private int UsuarioId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
