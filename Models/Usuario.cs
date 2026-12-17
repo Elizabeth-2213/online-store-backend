@@ -9,6 +9,7 @@ public class Usuario
     public string Apellidos { get; set; } = string.Empty;
     public string Correo { get; set; } = string.Empty;
     public string Telefono { get; set; } = string.Empty;
+    [JsonIgnore]
     public string Contrasena { get; set; } = string.Empty;
     [JsonIgnore]
     public string? PasswordHash { get; set; }
